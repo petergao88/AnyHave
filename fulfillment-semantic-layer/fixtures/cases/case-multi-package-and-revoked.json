@@ -1,0 +1,113 @@
+{
+  "sampleKind": "synthetic-case",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "合成测试用例（非生产数据、非生产验收证据）",
+  "shopId": "SYNTH_SHOP_US_01",
+  "platform": "TikTok Shop（合成样例）",
+  "market": "US",
+  "orderId": "SYNTH-ORD-MULTI-1",
+  "shipByDeadline": "2026-12-02T18:00:00+08:00",
+  "dataVersion": {
+    "factVersion": "SYNTH-F10",
+    "resultVersion": "SYNTH-R10"
+  },
+  "orderLines": [
+    {
+      "orderLineId": "SYNTH-LINE-M1",
+      "sku": "SYNTH-SKU-EARRING-01",
+      "orderedQuantity": 2
+    }
+  ],
+  "packages": [
+    {
+      "packageId": "SYNTH-PKG-M1",
+      "carrier": "USPS",
+      "allocatedWarehouse": "萨凡纳仓",
+      "packageLines": [
+        {
+          "orderLineId": "SYNTH-LINE-M1",
+          "sku": "SYNTH-SKU-EARRING-01",
+          "shippedQuantity": 1
+        }
+      ],
+      "labelEvidence": {
+        "recordId": "SYNTH-LBL-M1",
+        "carrier": "USPS",
+        "sourceSystem": "LOCAL_FIXTURE_PLATFORM",
+        "recordStatus": "Active",
+        "asOf": "2026-12-01T10:00:00+08:00"
+      },
+      "handoverEvidence": {
+        "recordId": "SYNTH-HND-M1",
+        "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+        "recordStatus": "Active",
+        "asOf": "2026-12-01T14:00:00+08:00"
+      },
+      "logisticsEvents": [
+        {
+          "recordId": "SYNTH-EVT-DELIV-M1",
+          "sourceSystem": "LOCAL_FIXTURE_USPS",
+          "eventType": "Delivered",
+          "recordStatus": "Active",
+          "eventTime": "2026-12-02T11:00:00+08:00",
+          "receivedTime": "2026-12-02T11:10:00+08:00",
+          "asOf": "2026-12-02T11:30:00+08:00"
+        }
+      ]
+    },
+    {
+      "packageId": "SYNTH-PKG-M2",
+      "carrier": "USPS",
+      "allocatedWarehouse": "美西仓",
+      "packageLines": [
+        {
+          "orderLineId": "SYNTH-LINE-M1",
+          "sku": "SYNTH-SKU-EARRING-01",
+          "shippedQuantity": 1
+        }
+      ],
+      "labelEvidence": {
+        "recordId": "SYNTH-LBL-M2",
+        "carrier": "USPS",
+        "sourceSystem": "LOCAL_FIXTURE_PLATFORM",
+        "recordStatus": "Active",
+        "asOf": "2026-12-01T10:05:00+08:00"
+      },
+      "handoverEvidence": {
+        "recordId": "SYNTH-HND-M2",
+        "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+        "recordStatus": "Active",
+        "asOf": "2026-12-01T15:00:00+08:00"
+      },
+      "logisticsEvents": [
+        {
+          "recordId": "SYNTH-EVT-SCAN-M2",
+          "sourceSystem": "LOCAL_FIXTURE_USPS",
+          "eventType": "CarrierScan",
+          "recordStatus": "Active",
+          "eventTime": "2026-12-01T19:00:00+08:00",
+          "receivedTime": "2026-12-01T19:05:00+08:00",
+          "asOf": "2026-12-02T11:30:00+08:00"
+        }
+      ]
+    }
+  ],
+  "returnRequests": [],
+  "syncMetadata": {
+    "platform": {
+      "sourceSystem": "LOCAL_FIXTURE_PLATFORM",
+      "lastSuccessAt": "2026-12-02T11:30:00+08:00",
+      "watermark": "2026-12-02T11:30:00+08:00"
+    },
+    "warehouse": {
+      "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+      "lastSuccessAt": "2026-12-02T11:30:00+08:00",
+      "watermark": "2026-12-02T11:30:00+08:00"
+    },
+    "carrier": {
+      "sourceSystem": "LOCAL_FIXTURE_USPS",
+      "lastSuccessAt": "2026-12-02T11:30:00+08:00",
+      "watermark": "2026-12-02T11:30:00+08:00"
+    }
+  }
+}

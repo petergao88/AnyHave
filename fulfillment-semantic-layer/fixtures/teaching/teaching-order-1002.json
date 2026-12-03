@@ -1,0 +1,71 @@
+{
+  "sampleKind": "teaching",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "教学样例（非生产验收证据）",
+  "guideCaveat": "以上是教学样例和预期结果，代码未在实际 Jena 服务中执行。",
+  "shopId": "TEACHING_SHOP_US",
+  "platform": "TikTok Shop（教学样例）",
+  "market": "US",
+  "orderId": "ORDER-1002",
+  "shipByDeadline": "2026-12-01T12:00:00+08:00",
+  "dataVersion": {
+    "factVersion": "TEACHING-V38",
+    "resultVersion": "TEACHING-R38"
+  },
+  "orderLines": [
+    {
+      "orderLineId": "LINE-1002-1",
+      "sku": "TEACHING-SKU-002",
+      "orderedQuantity": 1
+    }
+  ],
+  "packages": [
+    {
+      "packageId": "PKG-1002",
+      "carrier": "USPS",
+      "allocatedWarehouse": "萨凡纳仓",
+      "physicalStockNote": "教学样例场景：萨凡纳仓（待确认）缺货，实物预计到美西仓（待确认）",
+      "packageLines": [
+        {
+          "orderLineId": "LINE-1002-1",
+          "sku": "TEACHING-SKU-002",
+          "shippedQuantity": 1
+        }
+      ],
+      "labelEvidence": {
+        "recordId": "LBL-TEACHING-1002",
+        "carrier": "USPS",
+        "sourceSystem": "TEACHING_FIXTURE_TIKTOK_SHOP",
+        "recordStatus": "Active",
+        "asOf": "2026-11-30T07:50:00+08:00"
+      },
+      "packingEvidence": {
+        "recordId": "PCK-TEACHING-1002",
+        "sourceSystem": "TEACHING_FIXTURE_CAINIAO_WMS",
+        "recordStatus": "Active",
+        "asOf": "2026-11-30T08:10:00+08:00"
+      },
+      "handoverEvidence": null,
+      "carrierScanEvidence": null,
+      "logisticsEvents": []
+    }
+  ],
+  "returnRequests": [],
+  "syncMetadata": {
+    "platform": {
+      "sourceSystem": "TEACHING_FIXTURE_TIKTOK_SHOP",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    },
+    "warehouse": {
+      "sourceSystem": "TEACHING_FIXTURE_CAINIAO_WMS",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    },
+    "carrier": {
+      "sourceSystem": "TEACHING_FIXTURE_USPS",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    }
+  }
+}

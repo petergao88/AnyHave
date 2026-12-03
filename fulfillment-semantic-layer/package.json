@@ -1,0 +1,14 @@
+{
+  "name": "anyhave-fulfillment-semantic-layer",
+  "version": "0.1.0-first-cut",
+  "private": true,
+  "description": "AnyHave Issue #6 first-cut fulfillment and after-sales semantic layer (independent module; reference Node.js judgment engine, not live-tested on Jena/Fuseki).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "demo": "node demo/cli.js"
+  }
+}

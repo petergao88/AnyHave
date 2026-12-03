@@ -1,0 +1,35 @@
+# =============================================================================
+# 教学样例（非生产验收证据 / TEACHING SAMPLE ONLY — NOT LIVE-TESTED）
+# =============================================================================
+# Derived from guide Section 4 teaching exercise (ORDER-1001 / PKG-001 /
+# RETURN-001 / REFUND-001 / EVENT-001).
+#
+# Guide disclaimer:
+#   「以上是教学样例和预期结果，代码未在实际 Jena 服务中执行。」
+# Target stack: Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0 (项目选定、尚未对活服务实测)
+#
+# Enterprise tightening note:
+#   When a real order is split into multiple packages, you MUST match
+#   ReturnRequest -> OrderLine against PackageLine (with shippedQuantity) to
+#   verify that the specific returned item was delivered, rather than joining
+#   solely at the Order level.
+# =============================================================================
+
+PREFIX fsl: <https://anyhave.local/ontology/fulfillment#>
+
+SELECT DISTINCT ?order ?package ?returnRequest ?refund ?event ?asOf
+WHERE {
+  ?order a fsl:Order ;
+      fsl:sampleKind "teaching" ;
+      fsl:hasPackage ?package ;
+      fsl:hasReturnRequest ?returnRequest .
+
+  ?package a fsl:DeliveredPackage ;
+      fsl:deliveryEvidence ?event .
+
+  ?returnRequest fsl:returnStatus fsl:Submitted ;
+      fsl:hasRefund ?refund .
+
+  ?refund fsl:refundStatus fsl:Pending ;
+      fsl:asOf ?asOf .
+}

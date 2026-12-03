@@ -1,0 +1,74 @@
+{
+  "sampleKind": "synthetic-case",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "合成测试用例（非生产数据、非生产验收证据）",
+  "shopId": "SYNTH_SHOP_US_01",
+  "platform": "TikTok Shop（合成样例）",
+  "market": "US",
+  "orderId": "SYNTH-ORD-A2",
+  "shipByDeadline": "2026-12-03T20:00:00+08:00",
+  "dataVersion": {
+    "factVersion": "SYNTH-F2",
+    "resultVersion": "SYNTH-R2"
+  },
+  "orderLines": [
+    {
+      "orderLineId": "SYNTH-LINE-A2-1",
+      "sku": "SYNTH-SKU-NECKLACE-02",
+      "orderedQuantity": 1
+    }
+  ],
+  "packages": [
+    {
+      "packageId": "SYNTH-PKG-A2",
+      "carrier": "USPS",
+      "allocatedWarehouse": "美西仓",
+      "packageLines": [
+        {
+          "orderLineId": "SYNTH-LINE-A2-1",
+          "sku": "SYNTH-SKU-NECKLACE-02",
+          "shippedQuantity": 1
+        }
+      ],
+      "labelEvidence": {
+        "recordId": "SYNTH-LBL-USPS-A2",
+        "carrier": "USPS",
+        "sourceSystem": "LOCAL_FIXTURE_PLATFORM",
+        "recordStatus": "Active",
+        "asOf": "2026-12-03T07:00:00+08:00"
+      },
+      "packingEvidence": {
+        "recordId": "SYNTH-PCK-A2",
+        "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+        "recordStatus": "Active",
+        "asOf": "2026-12-03T07:30:00+08:00"
+      },
+      "handoverEvidence": {
+        "recordId": "SYNTH-HND-A2",
+        "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+        "recordStatus": "Active",
+        "asOf": "2026-12-03T08:05:00+08:00"
+      },
+      "carrierScanEvidence": null,
+      "logisticsEvents": []
+    }
+  ],
+  "returnRequests": [],
+  "syncMetadata": {
+    "platform": {
+      "sourceSystem": "LOCAL_FIXTURE_PLATFORM",
+      "lastSuccessAt": "2026-12-03T08:30:00+08:00",
+      "watermark": "2026-12-03T08:30:00+08:00"
+    },
+    "warehouse": {
+      "sourceSystem": "LOCAL_FIXTURE_WAREHOUSE",
+      "lastSuccessAt": "2026-12-03T08:30:00+08:00",
+      "watermark": "2026-12-03T08:30:00+08:00"
+    },
+    "carrier": {
+      "sourceSystem": "LOCAL_FIXTURE_USPS",
+      "lastSuccessAt": "2026-12-03T08:30:00+08:00",
+      "watermark": "2026-12-03T08:30:00+08:00"
+    }
+  }
+}

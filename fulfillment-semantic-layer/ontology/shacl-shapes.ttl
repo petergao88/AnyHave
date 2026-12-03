@@ -1,0 +1,140 @@
+# =============================================================================
+# AnyHave Issue #6 — SHACL Structural Shapes (Source Artifact Only)
+# =============================================================================
+# Target stack (项目选定、尚未对活服务实测 / Project selection, not live-tested):
+#   Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0.
+#
+# Purpose: Validate structural completeness of ingested records (missing
+# required IDs, types, currency, shippedQuantity, sync metadata) without
+# conflating OWL domain/range type inference with schema validation.
+# =============================================================================
+
+@prefix fsl:  <https://anyhave.local/ontology/fulfillment#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+fsl:OrderShape a sh:NodeShape ;
+    sh:targetClass fsl:Order ;
+    sh:property [
+        sh:path fsl:shopId ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Order must declare a single shopId; platform order IDs are not globally unique across shops." ;
+    ] ;
+    sh:property [
+        sh:path fsl:platformOrderId ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:shipByDeadline ;
+        sh:datatype xsd:dateTime ;
+        sh:maxCount 1 ;
+    ] .
+
+fsl:PackageLineShape a sh:NodeShape ;
+    sh:targetClass fsl:PackageLine ;
+    sh:property [
+        sh:path fsl:fulfillsOrderLine ;
+        sh:class fsl:OrderLine ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:shippedQuantity ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "PackageLine must record shippedQuantity >= 1 to support partial vs full delivery checks." ;
+    ] .
+
+fsl:LogisticsEventShape a sh:NodeShape ;
+    sh:targetClass fsl:LogisticsEvent ;
+    sh:property [
+        sh:path fsl:sourceSystem ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:eventType ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:recordStatus ;
+        sh:in ( fsl:Active fsl:Revoked fsl:Mismatched ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:asOf ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+    ] .
+
+fsl:RefundRecordShape a sh:NodeShape ;
+    sh:targetClass fsl:RefundRecord ;
+    sh:property [
+        sh:path fsl:paymentReference ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "RefundRecord must link to a payment/refund transaction reference." ;
+    ] ;
+    sh:property [
+        sh:path fsl:currency ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "RefundRecord must provide a currency code." ;
+    ] ;
+    sh:property [
+        sh:path fsl:refundStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:asOf ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+    ] .
+
+fsl:SourceSyncMetadataShape a sh:NodeShape ;
+    sh:targetClass fsl:SourceSyncMetadata ;
+    sh:property [
+        sh:path fsl:sourceSystem ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:lastSuccessAt ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:syncWatermark ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+    ] .
+
+fsl:WarehouseStockSnapshotShape a sh:NodeShape ;
+    sh:targetClass fsl:WarehouseStockSnapshot ;
+    sh:property [
+        sh:path fsl:forWarehouse ;
+        sh:class fsl:Warehouse ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Each stock snapshot belongs to exactly one warehouse; never merge two warehouses." ;
+    ] ;
+    sh:property [
+        sh:path fsl:snapshotAsOf ;
+        sh:datatype xsd:dateTime ;
+        sh:minCount 1 ;
+    ] ;
+    sh:property [
+        sh:path fsl:sellableLockedDeductionStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Must explicitly record sellable quantity locked-inventory deduction status (currently 待确认)." ;
+    ] .

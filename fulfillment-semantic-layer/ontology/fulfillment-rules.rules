@@ -1,0 +1,104 @@
+# =============================================================================
+# AnyHave Issue #6 — Jena GenericRuleReasoner Rules (Source Artifact Only)
+# =============================================================================
+# Target stack (项目选定、尚未对活服务实测 / Project selection, not live-tested):
+#   Apache Jena 6.3.0 (released 2026-11-22; Java 21+) + TDB2 + Fuseki 6.3.0.
+#
+# IMPORTANT:
+#   - This file has NOT been executed on a live Jena reasoner.
+#   - Execution mode (FORWARD / FORWARD_RETE / BACKWARD / HYBRID) is pending
+#     live benchmarking once a Java 21+ test environment is provisioned.
+#   - These rules enforce positive evidence derivation ONLY:
+#       1) A USPS shipping label derives ONLY LabelGeneratedPackage (面单已生成),
+#          NEVER WarehouseHandedOverPackage (仓库已交运).
+#       2) Warehouse handover requires an Active WarehouseHandoverRecord or
+#          Active WarehouseHandover LogisticsEvent.
+#       3) Retracted (Revoked) or Mismatched records do NOT fire these rules;
+#          recomputing a clean derived graph retracts prior conclusions.
+#       4) Unknown / negative refund states are NEVER inferred via naive
+#          negation-as-failure; they require explicit coverage + watermark +
+#          confirmed business policy checks at the query/service layer.
+# =============================================================================
+
+@prefix fsl: <https://anyhave.local/ontology/fulfillment#>.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-LABEL-001: Active shipping label -> confirms ONLY 面单已生成
+# Does NOT infer PackedPackage, WarehouseHandedOverPackage, or CarrierScannedPackage.
+# -----------------------------------------------------------------------------
+[ruleShipLabelGenerated:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasShippingLabel ?label)
+    (?label fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:LabelGeneratedPackage)
+    (?package fsl:labelEvidence ?label)
+]
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-PACK-002: Active packing event -> confirms 已打包
+# -----------------------------------------------------------------------------
+[ruleShipPacked:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasLogisticsEvent ?event)
+    (?event fsl:eventType fsl:Packed)
+    (?event fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:PackedPackage)
+    (?package fsl:packingEvidence ?event)
+]
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-HANDOVER-003A: Active WarehouseHandoverRecord -> confirms 已交接
+# -----------------------------------------------------------------------------
+[ruleShipHandoverByRecord:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasHandoverRecord ?handover)
+    (?handover fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:WarehouseHandedOverPackage)
+    (?package fsl:handoverEvidence ?handover)
+]
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-HANDOVER-003B: Active WarehouseHandover event -> confirms 已交接
+# -----------------------------------------------------------------------------
+[ruleShipHandoverByEvent:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasLogisticsEvent ?event)
+    (?event fsl:eventType fsl:WarehouseHandover)
+    (?event fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:WarehouseHandedOverPackage)
+    (?package fsl:handoverEvidence ?event)
+]
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-CARRIER-004: Active carrier scan -> confirms 已有承运商扫描
+# -----------------------------------------------------------------------------
+[ruleShipCarrierScan:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasLogisticsEvent ?event)
+    (?event fsl:eventType fsl:CarrierScan)
+    (?event fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:CarrierScannedPackage)
+    (?package fsl:carrierScanEvidence ?event)
+]
+
+# -----------------------------------------------------------------------------
+# RULE-SHIP-DELIVERY-005: Active Delivered event -> confirms 包裹已签收
+# Note: Order-level delivery (部分签收 vs 全部签收) MUST additionally check
+# PackageLine shippedQuantity vs OrderLine orderedQuantity across all packages.
+# Changing ?event fsl:recordStatus to fsl:Revoked removes support upon recompute.
+# -----------------------------------------------------------------------------
+[rulePackageDelivered:
+    (?package rdf:type fsl:Package)
+    (?package fsl:hasLogisticsEvent ?event)
+    (?event fsl:eventType fsl:Delivered)
+    (?event fsl:recordStatus fsl:Active)
+    ->
+    (?package rdf:type fsl:DeliveredPackage)
+    (?package fsl:deliveryEvidence ?event)
+]

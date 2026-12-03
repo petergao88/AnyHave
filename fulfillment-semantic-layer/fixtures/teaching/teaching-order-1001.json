@@ -1,0 +1,108 @@
+{
+  "sampleKind": "teaching",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "教学样例（非生产验收证据）",
+  "guideCaveat": "以上是教学样例和预期结果，代码未在实际 Jena 服务中执行。",
+  "shopId": "TEACHING_SHOP_US",
+  "platform": "TikTok Shop（教学样例）",
+  "market": "US",
+  "orderId": "ORDER-1001",
+  "shipByDeadline": "2026-12-01T16:00:00+08:00",
+  "dataVersion": {
+    "factVersion": "TEACHING-V37",
+    "resultVersion": "TEACHING-R37"
+  },
+  "orderLines": [
+    {
+      "orderLineId": "LINE-1001-1",
+      "sku": "TEACHING-SKU-001",
+      "orderedQuantity": 1
+    }
+  ],
+  "packages": [
+    {
+      "packageId": "PKG-001",
+      "carrier": "USPS",
+      "allocatedWarehouse": "萨凡纳仓",
+      "packageLines": [
+        {
+          "orderLineId": "LINE-1001-1",
+          "sku": "TEACHING-SKU-001",
+          "shippedQuantity": 1
+        }
+      ],
+      "labelEvidence": {
+        "recordId": "LBL-TEACHING-001",
+        "carrier": "USPS",
+        "sourceSystem": "TEACHING_FIXTURE_PLATFORM",
+        "recordStatus": "Active",
+        "asOf": "2026-11-28T10:00:00+08:00"
+      },
+      "handoverEvidence": {
+        "recordId": "HND-TEACHING-001",
+        "sourceSystem": "TEACHING_FIXTURE_WAREHOUSE",
+        "recordStatus": "Active",
+        "asOf": "2026-11-28T15:00:00+08:00"
+      },
+      "logisticsEvents": [
+        {
+          "recordId": "EVENT-001",
+          "sourceSystem": "TEACHING_FIXTURE_CARRIER",
+          "eventType": "Delivered",
+          "recordStatus": "Active",
+          "eventTime": "2026-11-30T08:00:00+08:00",
+          "receivedTime": "2026-11-30T08:15:00+08:00",
+          "asOf": "2026-11-30T08:30:00+08:00"
+        }
+      ]
+    }
+  ],
+  "returnRequests": [
+    {
+      "returnRequestId": "RETURN-001",
+      "orderLineId": "LINE-1001-1",
+      "returnQuantity": 1,
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-11-30T08:30:00+08:00",
+      "refundRecords": [
+        {
+          "refundId": "REFUND-001",
+          "paymentReference": "TEACHING-PAY-001",
+          "currency": "USD",
+          "refundStatus": "Pending",
+          "withinValidWindow": true,
+          "sourceSystem": "TEACHING_FIXTURE_REFUND",
+          "asOf": "2026-11-30T08:30:00+08:00"
+        }
+      ],
+      "syncMetadata": {
+        "sourceSystem": "TEACHING_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+        "watermark": "2026-11-30T08:30:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    }
+  ],
+  "syncMetadata": {
+    "platform": {
+      "sourceSystem": "TEACHING_FIXTURE_PLATFORM",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    },
+    "warehouse": {
+      "sourceSystem": "TEACHING_FIXTURE_WAREHOUSE",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    },
+    "carrier": {
+      "sourceSystem": "TEACHING_FIXTURE_CARRIER",
+      "lastSuccessAt": "2026-11-30T08:30:00+08:00",
+      "watermark": "2026-11-30T08:30:00+08:00"
+    }
+  }
+}
