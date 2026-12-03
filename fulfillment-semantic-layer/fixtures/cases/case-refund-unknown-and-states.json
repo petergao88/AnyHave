@@ -1,0 +1,177 @@
+{
+  "sampleKind": "synthetic-case",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "合成测试用例（非生产数据、非生产验收证据；不含真实财务金额）",
+  "shopId": "SYNTH_SHOP_US_01",
+  "orderId": "SYNTH-ORD-B1",
+  "dataVersion": {
+    "factVersion": "SYNTH-F3",
+    "resultVersion": "SYNTH-R3"
+  },
+  "cases": {
+    "noRecordIncompleteSync": {
+      "returnRequestId": "SYNTH-RET-B1-INCOMPLETE",
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T07:00:00+08:00",
+        "watermark": "2026-12-03T07:00:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": false,
+          "dateRangeCovered": false,
+          "sourceCovered": true
+        }
+      }
+    },
+    "noRecordCompleteSyncPolicyUnconfirmed": {
+      "returnRequestId": "SYNTH-RET-B1-POLICY-OFF",
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:10:00+08:00",
+        "watermark": "2026-12-03T09:05:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    },
+    "noRecordAllThreeGatesSatisfied": {
+      "returnRequestId": "SYNTH-RET-B1-ALL-GATES",
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:10:00+08:00",
+        "watermark": "2026-12-03T09:05:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      },
+      "businessRulePolicy": {
+        "allowDeterminateNotInitiated": true,
+        "confirmedBy": "SYNTHETIC_TEST_POLICY_OVERRIDE",
+        "policyVersion": "TEST-POLICY-1"
+      }
+    },
+    "explicitPending": {
+      "returnRequestId": "SYNTH-RET-B1-PENDING",
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [
+        {
+          "refundId": "SYNTH-REF-PENDING-1",
+          "paymentReference": "SYNTH-PAY-P1",
+          "currency": "USD",
+          "refundStatus": "Pending",
+          "withinValidWindow": true,
+          "sourceSystem": "LOCAL_FIXTURE_REFUND",
+          "asOf": "2026-12-03T08:50:00+08:00"
+        }
+      ],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:00:00+08:00",
+        "watermark": "2026-12-03T09:00:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    },
+    "explicitFailed": {
+      "returnRequestId": "SYNTH-RET-B1-FAILED",
+      "returnStatus": "Submitted",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [
+        {
+          "refundId": "SYNTH-REF-FAILED-1",
+          "paymentReference": "SYNTH-PAY-F1",
+          "currency": "USD",
+          "refundStatus": "Failed",
+          "matchesTargetRefund": true,
+          "sourceSystem": "LOCAL_FIXTURE_REFUND",
+          "asOf": "2026-12-03T08:55:00+08:00"
+        }
+      ],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:00:00+08:00",
+        "watermark": "2026-12-03T09:00:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    },
+    "explicitPartial": {
+      "returnRequestId": "SYNTH-RET-B1-PARTIAL",
+      "returnStatus": "Approved",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [
+        {
+          "refundId": "SYNTH-REF-PART-1",
+          "paymentReference": "SYNTH-PAY-PART1",
+          "currency": "USD",
+          "refundStatus": "Succeeded",
+          "reconciliationStatus": "PARTIAL",
+          "sourceSystem": "LOCAL_FIXTURE_REFUND",
+          "asOf": "2026-12-03T08:40:00+08:00"
+        }
+      ],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:00:00+08:00",
+        "watermark": "2026-12-03T09:00:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    },
+    "succeededUnreconciled": {
+      "returnRequestId": "SYNTH-RET-B1-UNRECONCILED",
+      "returnStatus": "Approved",
+      "requiredAsOf": "2026-12-03T09:00:00+08:00",
+      "refundRecords": [
+        {
+          "refundId": "SYNTH-REF-SUCC-1",
+          "paymentReference": "SYNTH-PAY-SUCC1",
+          "currency": "USD",
+          "refundStatus": "Succeeded",
+          "reconciliationStatus": "PENDING_FINANCE_VERIFICATION",
+          "sourceSystem": "LOCAL_FIXTURE_REFUND",
+          "asOf": "2026-12-03T08:45:00+08:00"
+        }
+      ],
+      "syncMetadata": {
+        "sourceSystem": "LOCAL_FIXTURE_REFUND",
+        "lastSuccessAt": "2026-12-03T09:00:00+08:00",
+        "watermark": "2026-12-03T09:00:00+08:00",
+        "coverage": {
+          "shopCovered": true,
+          "requestCovered": true,
+          "dateRangeCovered": true,
+          "sourceCovered": true
+        }
+      }
+    }
+  }
+}

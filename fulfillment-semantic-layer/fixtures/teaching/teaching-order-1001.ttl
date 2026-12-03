@@ -1,0 +1,45 @@
+# =============================================================================
+# 教学样例（非生产验收证据 / TEACHING SAMPLE ONLY）
+# =============================================================================
+# Source: Guide Section 4 teaching sample (ORDER-1001 / PKG-001 / RETURN-001 /
+# REFUND-001 / EVENT-001).
+#
+# IMPORTANT:
+#   「以上是教学样例和预期结果，代码未在实际 Jena 服务中执行。」
+#   Target stack: Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0 (项目选定、尚未对活服务实测).
+#   MUST NOT be used as production acceptance evidence.
+# =============================================================================
+
+@prefix fsl: <https://anyhave.local/ontology/fulfillment#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+fsl:ORDER-1001 a fsl:Order ;
+    fsl:sampleKind "teaching" ;
+    fsl:productionAcceptanceEvidence false ;
+    fsl:shopId "TEACHING_SHOP_US" ;
+    fsl:platformOrderId "ORDER-1001" ;
+    fsl:hasPackage fsl:PKG-001 ;
+    fsl:hasReturnRequest fsl:RETURN-001 .
+
+fsl:PKG-001 a fsl:Package ;
+    fsl:sampleKind "teaching" ;
+    fsl:hasLogisticsEvent fsl:EVENT-001 .
+
+fsl:EVENT-001 a fsl:LogisticsEvent ;
+    fsl:sampleKind "teaching" ;
+    fsl:sourceSystem "TEACHING_FIXTURE_CARRIER" ;
+    fsl:eventType fsl:Delivered ;
+    fsl:recordStatus fsl:Active ;
+    fsl:asOf "2026-11-30T08:30:00+08:00"^^xsd:dateTime .
+
+fsl:RETURN-001 a fsl:ReturnRequest ;
+    fsl:sampleKind "teaching" ;
+    fsl:returnStatus fsl:Submitted ;
+    fsl:hasRefund fsl:REFUND-001 .
+
+fsl:REFUND-001 a fsl:RefundRecord ;
+    fsl:sampleKind "teaching" ;
+    fsl:paymentReference "TEACHING-PAY-001" ;
+    fsl:currency "USD" ;
+    fsl:refundStatus fsl:Pending ;
+    fsl:asOf "2026-11-30T08:30:00+08:00"^^xsd:dateTime .

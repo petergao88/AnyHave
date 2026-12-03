@@ -1,0 +1,27 @@
+{
+  "sampleKind": "synthetic-case",
+  "productionAcceptanceEvidence": false,
+  "displayLabel": "合成测试用例（非生产库存数据、非生产验收证据）",
+  "shopId": "SYNTH_SHOP_US_01",
+  "sku": "SYNTH-SKU-RING-01",
+  "snapshots": [
+    {
+      "warehouseCode": "WH_SAVANNAH_UNCONFIRMED",
+      "warehouseName": "萨凡纳仓",
+      "sku": "SYNTH-SKU-RING-01",
+      "sellableQuantity": 0,
+      "orderReservedQuantity": 3,
+      "snapshotAsOf": "2026-12-03T08:30:00+08:00",
+      "sourceSystem": "LOCAL_FIXTURE_WMS"
+    },
+    {
+      "warehouseCode": "WH_US_WEST_UNCONFIRMED",
+      "warehouseName": "美西仓",
+      "sku": "SYNTH-SKU-RING-01",
+      "sellableQuantity": 18,
+      "orderReservedQuantity": 2,
+      "snapshotAsOf": "2026-12-03T08:30:00+08:00",
+      "sourceSystem": "LOCAL_FIXTURE_WMS"
+    }
+  ]
+}

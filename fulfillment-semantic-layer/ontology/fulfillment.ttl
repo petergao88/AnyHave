@@ -1,0 +1,284 @@
+# =============================================================================
+# AnyHave Issue #6 — Fulfillment & After-Sales Semantic Layer Ontology
+# =============================================================================
+# Target stack (项目选定、尚未对活服务实测 / Project selection, not live-tested):
+#   - Apache Jena 6.3.0 (released 2026-11-22; requires Java 21+)
+#   - TDB2 (intended RDF triple/quad store)
+#   - Apache Jena Fuseki 6.3.0 (intended SPARQL query service)
+#
+# IMPORTANT:
+#   This file is a static source artifact. It has NOT been loaded, parsed,
+#   validated, or executed against a running Apache Jena / Fuseki server.
+#   Note on OWL semantics: rdfs:domain and rdfs:range participate in type
+#   inference under OWL/RDFS reasoners; structural field/cardinality checks
+#   belong in shacl-shapes.ttl.
+# =============================================================================
+
+@prefix fsl:  <https://anyhave.local/ontology/fulfillment#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://anyhave.local/ontology/fulfillment>
+    a owl:Ontology ;
+    rdfs:label "AnyHave Fulfillment & After-Sales Semantic Layer Ontology (First Cut)"@en ;
+    rdfs:label "AnyHave 履约与售后语义层本体（首版）"@zh ;
+    rdfs:comment "Independent module for Issue #6. Target: Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0 (项目选定、尚未对活服务实测). Not a prerequisite for PRD-1 to PRD-5."@en .
+
+# -----------------------------------------------------------------------------
+# Core Domain Classes (原始事实实体)
+# -----------------------------------------------------------------------------
+
+fsl:Order a owl:Class ;
+    rdfs:label "Order"@en, "订单"@zh ;
+    rdfs:comment "Shop-scoped platform order. Platform order IDs are NOT assumed globally unique across shops."@en .
+
+fsl:OrderLine a owl:Class ;
+    rdfs:label "Order Line"@en, "订单明细"@zh .
+
+fsl:SKU a owl:Class ;
+    rdfs:label "SKU"@en, "SKU"@zh .
+
+fsl:Package a owl:Class ;
+    rdfs:label "Package"@en, "包裹"@zh .
+
+fsl:PackageLine a owl:Class ;
+    rdfs:label "Package Line"@en, "包裹明细"@zh ;
+    rdfs:comment "Connects a Package to an OrderLine with shippedQuantity to distinguish partial vs full delivery."@en .
+
+fsl:ShippingLabel a owl:Class ;
+    rdfs:label "Shipping Label"@en, "面单记录"@zh ;
+    rdfs:comment "Presence of a USPS shipping label confirms ONLY '面单已生成', never warehouse handover."@en .
+
+fsl:WarehouseHandoverRecord a owl:Class ;
+    rdfs:label "Warehouse Handover Record"@en, "仓库交接记录"@zh ;
+    rdfs:comment "Explicit evidence required to confirm warehouse handover ('已交接')."@en .
+
+fsl:LogisticsEvent a owl:Class ;
+    rdfs:label "Logistics Event"@en, "物流与仓储事件"@zh ;
+    rdfs:comment "Raw event carrying sourceSystem, eventType, eventTime, receivedTime, and recordStatus (Active/Revoked/Mismatched)."@en .
+
+fsl:ReturnRequest a owl:Class ;
+    rdfs:label "Return Request"@en, "售后申请"@zh .
+
+fsl:RefundRecord a owl:Class ;
+    rdfs:label "Refund Record"@en, "退款记录"@zh .
+
+fsl:Warehouse a owl:Class ;
+    rdfs:label "Warehouse"@en, "仓库"@zh ;
+    rdfs:comment "Warehouse master data names such as 萨凡纳仓 and 美西仓 are currently 待确认."@en .
+
+fsl:WarehouseStockSnapshot a owl:Class ;
+    rdfs:label "Warehouse Stock Snapshot"@en, "仓库库存快照"@zh ;
+    rdfs:comment "Maintained strictly per warehouse and SKU; never merged across warehouses. Whether sellable quantity deducts locked inventory is 待确认."@en .
+
+fsl:SourceSyncMetadata a owl:Class ;
+    rdfs:label "Source Sync Metadata"@en, "来源同步元数据"@zh ;
+    rdfs:comment "Tracks coverage scope, lastSuccessAt, and watermark per data source."@en .
+
+# -----------------------------------------------------------------------------
+# Derived Conclusions & Evidence Classes (派生结论与证据层)
+# -----------------------------------------------------------------------------
+
+fsl:Evidence a owl:Class ;
+    rdfs:label "Evidence"@en, "证据"@zh .
+
+fsl:DerivedConclusion a owl:Class ;
+    rdfs:label "Derived Conclusion"@en, "派生结论"@zh .
+
+fsl:HandoverConclusion a owl:Class ;
+    rdfs:subClassOf fsl:DerivedConclusion ;
+    rdfs:label "Handover Conclusion"@en, "交运判断结论"@zh .
+
+fsl:DeliveryConclusion a owl:Class ;
+    rdfs:subClassOf fsl:DerivedConclusion ;
+    rdfs:label "Delivery Conclusion"@en, "签收判断结论"@zh .
+
+fsl:RefundConclusion a owl:Class ;
+    rdfs:subClassOf fsl:DerivedConclusion ;
+    rdfs:label "Refund Conclusion"@en, "退款状态结论"@zh .
+
+fsl:DataVersion a owl:Class ;
+    rdfs:label "Data Version"@en, "数据版本"@zh ;
+    rdfs:comment "Supports atomic switching of factVersion and resultVersion upon correction/retraction."@en .
+
+# Derived Package Marker Classes (used by Jena rules)
+fsl:LabelGeneratedPackage a owl:Class ;
+    rdfs:subClassOf fsl:Package ;
+    rdfs:label "Label Generated Package"@en, "面单已生成包裹"@zh .
+
+fsl:PackedPackage a owl:Class ;
+    rdfs:subClassOf fsl:Package ;
+    rdfs:label "Packed Package"@en, "已打包包裹"@zh .
+
+fsl:WarehouseHandedOverPackage a owl:Class ;
+    rdfs:subClassOf fsl:Package ;
+    rdfs:label "Warehouse Handed Over Package"@en, "已交接包裹"@zh .
+
+fsl:CarrierScannedPackage a owl:Class ;
+    rdfs:subClassOf fsl:Package ;
+    rdfs:label "Carrier Scanned Package"@en, "已有承运商扫描包裹"@zh .
+
+fsl:DeliveredPackage a owl:Class ;
+    rdfs:subClassOf fsl:Package ;
+    rdfs:label "Delivered Package"@en, "已签收包裹"@zh .
+
+# -----------------------------------------------------------------------------
+# Controlled Status / Event Individuals (枚举值)
+# -----------------------------------------------------------------------------
+
+fsl:RecordStatus a owl:Class .
+fsl:Active a fsl:RecordStatus ; rdfs:label "Active"@en, "有效"@zh .
+fsl:Revoked a fsl:RecordStatus ; rdfs:label "Revoked"@en, "已撤销"@zh .
+fsl:Mismatched a fsl:RecordStatus ; rdfs:label "Mismatched"@en, "匹配错误"@zh .
+
+fsl:EventType a owl:Class .
+fsl:LabelGenerated a fsl:EventType ; rdfs:label "面单已生成"@zh .
+fsl:Packed a fsl:EventType ; rdfs:label "已打包"@zh .
+fsl:WarehouseHandover a fsl:EventType ; rdfs:label "仓库已交接"@zh .
+fsl:CarrierScan a fsl:EventType ; rdfs:label "承运商揽收或扫描"@zh .
+fsl:Delivered a fsl:EventType ; rdfs:label "已签收"@zh .
+
+fsl:HandoverStatusValue a owl:Class .
+fsl:HandoverConfirmed a fsl:HandoverStatusValue ; rdfs:label "已交接"@zh .
+fsl:HandoverPendingCheck a fsl:HandoverStatusValue ; rdfs:label "待核查"@zh .
+fsl:HandoverUnknown a fsl:HandoverStatusValue ; rdfs:label "未知"@zh .
+
+fsl:ReturnStatusValue a owl:Class .
+fsl:Submitted a fsl:ReturnStatusValue ; rdfs:label "已提交"@zh .
+fsl:Approved a fsl:ReturnStatusValue ; rdfs:label "已批准"@zh .
+fsl:Closed a fsl:ReturnStatusValue ; rdfs:label "已关闭"@zh .
+
+fsl:RefundStatusValue a owl:Class .
+fsl:Pending a fsl:RefundStatusValue ; rdfs:label "待处理"@zh .
+fsl:Succeeded a fsl:RefundStatusValue ; rdfs:label "成功"@zh .
+fsl:Failed a fsl:RefundStatusValue ; rdfs:label "退款失败"@zh .
+fsl:PartialRefund a fsl:RefundStatusValue ; rdfs:label "部分退款"@zh .
+fsl:RefundCompleted a fsl:RefundStatusValue ; rdfs:label "退款完成"@zh .
+fsl:RefundUnknown a fsl:RefundStatusValue ; rdfs:label "退款状态未知"@zh .
+fsl:RefundNotInitiated a fsl:RefundStatusValue ;
+    rdfs:label "尚未发起退款"@zh ;
+    rdfs:comment "Allowed ONLY when coverage, sync watermark, and confirmed business policy are ALL satisfied."@en .
+
+# -----------------------------------------------------------------------------
+# Object Properties (对象关系)
+# -----------------------------------------------------------------------------
+
+fsl:hasOrderLine a owl:ObjectProperty ;
+    rdfs:domain fsl:Order ; rdfs:range fsl:OrderLine .
+
+fsl:forSKU a owl:ObjectProperty ;
+    rdfs:range fsl:SKU .
+
+fsl:hasPackage a owl:ObjectProperty ;
+    rdfs:domain fsl:Order ; rdfs:range fsl:Package .
+
+fsl:hasPackageLine a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:PackageLine .
+
+fsl:fulfillsOrderLine a owl:ObjectProperty ;
+    rdfs:domain fsl:PackageLine ; rdfs:range fsl:OrderLine .
+
+fsl:allocatedWarehouse a owl:ObjectProperty ;
+    rdfs:range fsl:Warehouse .
+
+fsl:hasShippingLabel a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:ShippingLabel .
+
+fsl:hasHandoverRecord a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:WarehouseHandoverRecord .
+
+fsl:hasLogisticsEvent a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:LogisticsEvent .
+
+fsl:hasReturnRequest a owl:ObjectProperty ;
+    rdfs:domain fsl:Order ; rdfs:range fsl:ReturnRequest .
+
+fsl:targetsOrderLine a owl:ObjectProperty ;
+    rdfs:domain fsl:ReturnRequest ; rdfs:range fsl:OrderLine .
+
+fsl:hasRefund a owl:ObjectProperty ;
+    rdfs:domain fsl:ReturnRequest ; rdfs:range fsl:RefundRecord .
+
+fsl:forWarehouse a owl:ObjectProperty ;
+    rdfs:domain fsl:WarehouseStockSnapshot ; rdfs:range fsl:Warehouse .
+
+fsl:eventType a owl:ObjectProperty ;
+    rdfs:domain fsl:LogisticsEvent ; rdfs:range fsl:EventType .
+
+fsl:recordStatus a owl:ObjectProperty ;
+    rdfs:range fsl:RecordStatus .
+
+fsl:returnStatus a owl:ObjectProperty ;
+    rdfs:domain fsl:ReturnRequest ; rdfs:range fsl:ReturnStatusValue .
+
+fsl:refundStatus a owl:ObjectProperty ;
+    rdfs:domain fsl:RefundRecord ; rdfs:range fsl:RefundStatusValue .
+
+fsl:supportedByEvidence a owl:ObjectProperty ;
+    rdfs:range fsl:Evidence .
+
+fsl:labelEvidence a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:ShippingLabel .
+
+fsl:packingEvidence a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:LogisticsEvent .
+
+fsl:handoverEvidence a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:WarehouseHandoverRecord .
+
+fsl:carrierScanEvidence a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:LogisticsEvent .
+
+fsl:deliveryEvidence a owl:ObjectProperty ;
+    rdfs:domain fsl:Package ; rdfs:range fsl:LogisticsEvent .
+
+fsl:derivedFromVersion a owl:ObjectProperty ;
+    rdfs:domain fsl:DerivedConclusion ; rdfs:range fsl:DataVersion .
+
+fsl:hasSyncMetadata a owl:ObjectProperty ;
+    rdfs:range fsl:SourceSyncMetadata .
+
+# -----------------------------------------------------------------------------
+# Datatype Properties (数据属性)
+# -----------------------------------------------------------------------------
+
+fsl:platform a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:market a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:shopId a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:platformOrderId a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:shipByDeadline a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:skuCode a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:orderedQuantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fsl:shippedQuantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fsl:returnQuantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fsl:carrierName a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:trackingNumber a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:sourceSystem a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:sourceRecordId a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:eventTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:receivedTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:asOf a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:validUntil a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:currency a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:paymentReference a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:reconciliationStatus a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:ruleId a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:factVersion a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:resultVersion a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:warehouseCode a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:warehouseDisplayName a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:warehouseNameConfirmationStatus a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:sellableQuantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fsl:orderReservedQuantity a owl:DatatypeProperty ; rdfs:range xsd:integer .
+fsl:sellableLockedDeductionStatus a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:snapshotAsOf a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:lastSuccessAt a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:syncWatermark a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+fsl:shopCovered a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+fsl:requestCovered a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+fsl:dateRangeCovered a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+fsl:sourceCovered a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+fsl:sampleKind a owl:DatatypeProperty ; rdfs:range xsd:string .
+fsl:productionAcceptanceEvidence a owl:DatatypeProperty ; rdfs:range xsd:boolean .

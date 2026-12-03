@@ -1,0 +1,71 @@
+# =============================================================================
+# Query: Return & Refund Follow-Up Queue (退货与退款跟进)
+# =============================================================================
+# Target stack: Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0 (项目选定、尚未对活服务实测)
+# Status: Static SPARQL source artifact. NOT live-executed against Fuseki.
+#
+# CRITICAL WARNING — Judgment Rule B & FILTER NOT EXISTS:
+#   - SPARQL FILTER NOT EXISTS ONLY checks whether matching triples are absent
+#     from the current query graph.
+#   - You MUST NOT use FILTER NOT EXISTS (or missing OPTIONAL ?refund) to assert
+#     「未发起退款」or「没有退款」when shop/request/date/source coverage, sync
+#     watermark, or the confirmed business policy (currently 待确认 / default OFF)
+#     is not completely satisfied.
+#   - Whenever no usable refund record is present or sync coverage is incomplete,
+#     classify the return request as「退款状态未知」(UNKNOWN) and route it to
+#     the「待核查队列」— NEVER into a determinate「待退款」or「尚未发起退款」queue.
+# =============================================================================
+
+PREFIX fsl: <https://anyhave.local/ontology/fulfillment#>
+
+SELECT DISTINCT
+  ?shopId
+  ?order
+  ?platformOrderId
+  ?returnRequest
+  ?returnStatus
+  ?refund
+  ?refundStatus
+  ?refundAsOf
+  ?reconciliationStatus
+  ?syncSource
+  ?syncLastSuccessAt
+  ?syncWatermark
+  ?shopCovered
+  ?requestCovered
+  ?dateRangeCovered
+  ?sourceCovered
+WHERE {
+  # Always enforce explicit shop scoping (replace literal via parameterized service)
+  VALUES ?shopId { "SHOP_US_UNCONFIRMED" }
+
+  ?order a fsl:Order ;
+      fsl:shopId ?shopId ;
+      fsl:platformOrderId ?platformOrderId ;
+      fsl:hasReturnRequest ?returnRequest .
+
+  ?returnRequest a fsl:ReturnRequest ;
+      fsl:returnStatus ?returnStatus .
+
+  # OPTIONAL keeps return requests with missing refund records visible so the
+  # service layer can classify them as「退款状态未知」rather than dropping or
+  # falsely asserting「未发起退款」.
+  OPTIONAL {
+    ?returnRequest fsl:hasRefund ?refund .
+    ?refund fsl:refundStatus ?refundStatus ;
+        fsl:asOf ?refundAsOf .
+    OPTIONAL { ?refund fsl:reconciliationStatus ?reconciliationStatus . }
+  }
+
+  OPTIONAL {
+    ?returnRequest fsl:hasSyncMetadata ?sync .
+    ?sync fsl:sourceSystem ?syncSource ;
+        fsl:lastSuccessAt ?syncLastSuccessAt ;
+        fsl:syncWatermark ?syncWatermark ;
+        fsl:shopCovered ?shopCovered ;
+        fsl:requestCovered ?requestCovered ;
+        fsl:dateRangeCovered ?dateRangeCovered ;
+        fsl:sourceCovered ?sourceCovered .
+  }
+}
+ORDER BY ?platformOrderId ?returnRequest

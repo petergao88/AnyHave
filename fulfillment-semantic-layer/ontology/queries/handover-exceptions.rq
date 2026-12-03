@@ -1,0 +1,61 @@
+# =============================================================================
+# Query: Label Generated, Handover Pending Verification (面单已生成、交运待核查)
+# =============================================================================
+# Target stack: Apache Jena 6.3.0 + TDB2 + Fuseki 6.3.0 (项目选定、尚未对活服务实测)
+# Status: Static SPARQL source artifact. NOT live-executed against Fuseki.
+#
+# Judgment Rule A Guardrail:
+#   - Presence of fsl:LabelGeneratedPackage confirms ONLY「面单已生成」.
+#   - FILTER NOT EXISTS { ?package a fsl:WarehouseHandedOverPackage } here ONLY
+#     identifies packages lacking handover evidence in the current graph so they
+#     enter the「交运待核查 / 未知」queue.
+#   - Downstream consumers MUST NOT relabel this result as「仓库已交运」or
+#     assert「未交运」as an established negative fact without checking warehouse
+#     sync coverage and watermark.
+# =============================================================================
+
+PREFIX fsl: <https://anyhave.local/ontology/fulfillment#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT
+  ?shopId
+  ?order
+  ?platformOrderId
+  ?shipByDeadline
+  ?warehouseDisplayName
+  ?package
+  ?label
+  ?labelAsOf
+  ?isPacked
+  ?hasCarrierScan
+  ?handoverAssessment
+WHERE {
+  # Always enforce explicit shop scoping (replace literal via parameterized service)
+  VALUES ?shopId { "SHOP_US_UNCONFIRMED" }
+
+  ?order a fsl:Order ;
+      fsl:shopId ?shopId ;
+      fsl:platformOrderId ?platformOrderId ;
+      fsl:hasPackage ?package .
+
+  OPTIONAL { ?order fsl:shipByDeadline ?shipByDeadline . }
+  OPTIONAL {
+    ?package fsl:allocatedWarehouse ?warehouse .
+    ?warehouse fsl:warehouseDisplayName ?warehouseDisplayName .
+  }
+
+  # Confirmed label evidence (only proves 面单已生成)
+  ?package a fsl:LabelGeneratedPackage ;
+      fsl:labelEvidence ?label .
+  OPTIONAL { ?label fsl:asOf ?labelAsOf . }
+
+  # No active warehouse handover evidence currently in graph -> 待核查 (NOT 未交运)
+  FILTER NOT EXISTS {
+    ?package a fsl:WarehouseHandedOverPackage .
+  }
+
+  BIND(EXISTS { ?package a fsl:PackedPackage } AS ?isPacked)
+  BIND(EXISTS { ?package a fsl:CarrierScannedPackage } AS ?hasCarrierScan)
+  BIND("待核查（仅确认面单已生成，缺少仓库交接证据，不得断言已交运或未交运）" AS ?handoverAssessment)
+}
+ORDER BY ASC(?shipByDeadline)
