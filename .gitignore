@@ -1,0 +1,38 @@
+# Dependencies and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# Build / coverage outputs
+dist/
+build/
+out/
+coverage/
+target/
+*.tsbuildinfo
+
+# Local Jena / Fuseki runtime (never commit live store data)
+.tdb2/
+tdb2-data/
+fuseki-run/
+fuseki-base/
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local reference copies used during coding, if present
+_refs/
